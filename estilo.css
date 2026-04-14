@@ -1,0 +1,282 @@
+/* =============================================
+   TEMA: La Bóveda Oscura — Horror UI
+============================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap');
+
+/* ----- RESET & BASE ----- */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+    --negro:     #0a0a0a;
+    --oscuro:    #111111;
+    --gris:      #1c1c1c;
+    --borde:     #2a2a2a;
+    --rojo:      #8b0000;
+    --rojo-cl:   #c0392b;
+    --oro:       #c9a84c;
+    --texto:     #d4c5a9;
+    --texto-cl:  #ede0c8;
+    --blanco:    #f5f0e8;
+}
+
+body {
+    background-color: var(--negro);
+    color: var(--texto);
+    font-family: 'Crimson Text', Georgia, serif;
+    font-size: 18px;
+    line-height: 1.6;
+    min-height: 100vh;
+}
+
+/* ----- HEADER ----- */
+header {
+    background: linear-gradient(180deg, #000 0%, var(--rojo) 100%);
+    border-bottom: 2px solid var(--oro);
+    text-align: center;
+    padding: 2rem 1rem 1.5rem;
+}
+
+header h1 {
+    font-family: 'Cinzel', serif;
+    font-size: 2.8rem;
+    color: var(--blanco);
+    text-shadow: 0 0 20px var(--rojo-cl), 0 2px 4px #000;
+    letter-spacing: 3px;
+}
+
+header .subtitulo {
+    color: var(--oro);
+    font-style: italic;
+    margin-top: .25rem;
+    margin-bottom: 1.2rem;
+    font-size: 1.1rem;
+    letter-spacing: 2px;
+}
+
+header nav {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+header nav button {
+    background: rgba(139,0,0,.25);
+    color: var(--oro);
+    border: 1px solid var(--oro);
+    padding: .5rem 1.4rem;
+    font-family: 'Cinzel', serif;
+    font-size: .9rem;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: background .25s, color .25s;
+    border-radius: 2px;
+}
+
+header nav button:hover {
+    background: var(--rojo);
+    color: var(--blanco);
+}
+
+/* ----- SECCIONES ----- */
+.seccion {
+    display: none;
+    max-width: 1200px;
+    margin: 2rem auto;
+    padding: 0 1.5rem 3rem;
+}
+.seccion.activa { display: block; }
+
+.seccion > h2 {
+    font-family: 'Cinzel', serif;
+    font-size: 1.8rem;
+    color: var(--oro);
+    border-bottom: 1px solid var(--borde);
+    padding-bottom: .6rem;
+    margin-bottom: 1.8rem;
+    letter-spacing: 2px;
+}
+
+/* ----- GRID DE LIBROS ----- */
+.grid-libros {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1.5rem;
+}
+
+.tarjeta-libro {
+    background: var(--gris);
+    border: 1px solid var(--borde);
+    border-radius: 4px;
+    overflow: hidden;
+    transition: transform .2s, box-shadow .2s;
+}
+
+.tarjeta-libro:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(139,0,0,.5);
+}
+
+.tarjeta-libro img {
+    width: 100%;
+    height: 280px;
+    object-fit: cover;
+    display: block;
+    filter: sepia(.2) contrast(1.05);
+}
+
+.info-libro {
+    padding: .9rem;
+}
+
+.info-libro h3 {
+    font-family: 'Cinzel', serif;
+    font-size: 1rem;
+    color: var(--blanco);
+    margin-bottom: .4rem;
+    line-height: 1.3;
+}
+
+.info-libro p {
+    font-size: .9rem;
+    color: var(--texto);
+    margin: .15rem 0;
+}
+
+/* ----- BADGES ----- */
+.badge {
+    display: inline-block;
+    padding: .15rem .6rem;
+    border-radius: 2px;
+    font-size: .78rem;
+    font-family: 'Cinzel', serif;
+    margin-top: .4rem;
+    letter-spacing: .5px;
+}
+.badge.verde  { background: #1a4a1a; color: #7dbb7d; border: 1px solid #2d6e2d; }
+.badge.rojo   { background: #4a0000; color: #d47878; border: 1px solid #7a0000; }
+
+/* ----- FORMULARIOS ----- */
+.form-card {
+    background: var(--gris);
+    border: 1px solid var(--borde);
+    border-radius: 4px;
+    padding: 1.8rem;
+    max-width: 500px;
+    margin: 0 auto 2rem;
+}
+
+.form-card h2, .form-card h3 {
+    font-family: 'Cinzel', serif;
+    color: var(--oro);
+    margin-bottom: 1rem;
+    letter-spacing: 1px;
+}
+.form-card hr {
+    border-color: var(--borde);
+    margin: 1.5rem 0;
+}
+
+.form-card input {
+    display: block;
+    width: 100%;
+    padding: .65rem .9rem;
+    margin-bottom: .8rem;
+    background: var(--oscuro);
+    border: 1px solid var(--borde);
+    color: var(--texto-cl);
+    font-family: 'Crimson Text', serif;
+    font-size: 1rem;
+    border-radius: 2px;
+    outline: none;
+    transition: border-color .2s;
+}
+
+.form-card input:focus {
+    border-color: var(--rojo-cl);
+}
+
+.form-card button {
+    width: 100%;
+    padding: .7rem;
+    background: var(--rojo);
+    color: var(--blanco);
+    border: none;
+    font-family: 'Cinzel', serif;
+    font-size: 1rem;
+    letter-spacing: 1px;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: background .2s;
+}
+.form-card button:hover { background: var(--rojo-cl); }
+
+/* ----- TABLA ----- */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--gris);
+    border: 1px solid var(--borde);
+    font-size: .95rem;
+}
+
+table thead tr {
+    background: var(--rojo);
+    color: var(--blanco);
+}
+
+table th, table td {
+    padding: .7rem 1rem;
+    text-align: left;
+    border-bottom: 1px solid var(--borde);
+}
+
+table tbody tr:hover { background: rgba(255,255,255,.03); }
+
+.btn-sm {
+    padding: .3rem .8rem;
+    background: #2a1a00;
+    color: var(--oro);
+    border: 1px solid var(--oro);
+    border-radius: 2px;
+    cursor: pointer;
+    font-size: .85rem;
+    transition: background .2s;
+}
+.btn-sm:hover { background: #5a3000; }
+
+/* ----- MENSAJES ----- */
+.msg { margin-top: .8rem; font-style: italic; }
+.msg.ok    { color: #7dbb7d; }
+.msg.error { color: #d47878; }
+
+.cargando { text-align: center; color: var(--oro); padding: 3rem; font-style: italic; }
+.cargando.error { color: #d47878; }
+
+/* ----- TOAST ----- */
+#toast {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    background: var(--gris);
+    color: var(--blanco);
+    border-left: 4px solid var(--oro);
+    padding: .9rem 1.4rem;
+    border-radius: 2px;
+    font-family: 'Cinzel', serif;
+    font-size: .9rem;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity .3s, transform .3s;
+    z-index: 999;
+    pointer-events: none;
+}
+#toast.show         { opacity: 1; transform: translateY(0); }
+#toast.show.ok      { border-color: #7dbb7d; }
+#toast.show.error   { border-color: #d47878; }
+
+/* ----- SCROLLBAR ----- */
+::-webkit-scrollbar       { width: 8px; }
+::-webkit-scrollbar-track { background: var(--oscuro); }
+::-webkit-scrollbar-thumb { background: var(--rojo); border-radius: 4px; }

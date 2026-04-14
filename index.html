@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>La Bóveda Oscura</title>
+    <link rel="stylesheet" href="estilo.css" />
+</head>
+<body>
+
+<!-- ===== HEADER ===== -->
+<header>
+    <h1>🕯️ La Bóveda Oscura</h1>
+    <p class="subtitulo">Biblioteca de Terror</p>
+    <nav>
+        <button onclick="mostrarSeccion('libros')">📚 Libros</button>
+        <button onclick="mostrarSeccion('reservas')">📋 Reservas</button>
+        <button onclick="mostrarSeccion('login')">🔐 Login</button>
+    </nav>
+</header>
+
+<!-- ===== SECCIÓN: LIBROS ===== -->
+<section id="libros" class="seccion activa">
+    <h2>📚 Catálogo de Terror</h2>
+    <div id="grid-libros" class="grid-libros">
+        <p class="cargando">Invocando libros...</p>
+    </div>
+</section>
+
+<!-- ===== SECCIÓN: RESERVAS ===== -->
+<section id="reservas" class="seccion">
+    <h2>📋 Reservas Activas</h2>
+    <div class="form-card">
+        <h3>Nueva Reserva</h3>
+        <input type="number" id="r-usuario-id" placeholder="ID de usuario" />
+        <input type="number" id="r-libro-id"   placeholder="ID de libro" />
+        <button onclick="crearReserva()">⛓️ Reservar</button>
+    </div>
+    <div id="lista-reservas"></div>
+</section>
+
+<!-- ===== SECCIÓN: LOGIN ===== -->
+<section id="login" class="seccion">
+    <div class="form-card">
+        <h2>🔐 Acceso al Sótano</h2>
+        <input type="email"    id="l-email"    placeholder="Email" />
+        <input type="password" id="l-password" placeholder="Contraseña" />
+        <button onclick="iniciarSesion()">Entrar</button>
+        <p id="login-msg" class="msg"></p>
+        <hr />
+        <h3>Registrarse</h3>
+        <input type="text"     id="reg-nombre"    placeholder="Nombre" />
+        <input type="text"     id="reg-apellido"  placeholder="Apellido" />
+        <input type="email"    id="reg-email"     placeholder="Email" />
+        <input type="password" id="reg-password"  placeholder="Contraseña" />
+        <button onclick="registrar()">Crear cuenta</button>
+        <p id="reg-msg" class="msg"></p>
+    </div>
+</section>
+
+<!-- ===== TOAST ===== -->
+<div id="toast"></div>
+
+<script>
+// =============================================
+//  UTILIDADES
+// =============================================
+const API = '';   // mismo origen
+
+function mostrarSeccion(id) {
+    document.querySelectorAll('.seccion').forEach(s => s.classList.remove('activa'));
+    document.getElementById(id).classList.add('activa');
+    if (id === 'libros')   cargarLibros();
+    if (id === 'reservas') cargarReservas();
+}
+
+function toast(msg, ok = true) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.className   = ok ? 'show ok' : 'show error';
+    setTimeout(() => el.className = '', 3000);
+}
+
+// =============================================
+//  LIBROS
+// =============================================
+async function cargarLibros() {
+    const grid = document.getElementById('grid-libros');
+    grid.innerHTML = '<p class="cargando">Invocando libros...</p>';
+    try {
+        const res  = await fetch(`${API}/api/libros`);
+        const data = await res.json();
+        if (!data.exito || !data.datos.length) {
+            grid.innerHTML = '<p class="cargando">No hay libros en la bóveda.</p>';
+            return;
+        }
+        grid.innerHTML = data.datos.map(tarjetaLibro).join('');
+    } catch {
+        grid.innerHTML = '<p class="cargando error">Error al conectar con el servidor.</p>';
+    }
+}
+
+function tarjetaLibro(l) {
+    const disponible = l.disponible
+        ? '<span class="badge verde">Disponible</span>'
+        : '<span class="badge rojo">Reservado</span>';
+    return `
+    <div class="tarjeta-libro">
+        <img src="${l.imagen_url || 'https://via.placeholder.com/200x300?text=Sin+imagen'}"
+             alt="${l.titulo}" onerror="this.src='https://via.placeholder.com/200x300?text=Sin+imagen'" />
+        <div class="info-libro">
+            <h3>${l.titulo}</h3>
+            <p>✍️ ${l.autor}</p>
+            <p>🏷️ ${l.genero}</p>
+            ${disponible}
+        </div>
+    </div>`;
+}
+
+// =============================================
+//  RESERVAS
+// =============================================
+async function cargarReservas() {
+    const cont = document.getElementById('lista-reservas');
+    cont.innerHTML = '<p class="cargando">Cargando reservas...</p>';
+    try {
+        const res  = await fetch(`${API}/api/reservas`);
+        const data = await res.json();
+        if (!data.exito || !data.datos.length) {
+            cont.innerHTML = '<p class="cargando">No hay reservas activas.</p>';
+            return;
+        }
+        cont.innerHTML = `
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th><th>Usuario</th><th>Libro</th>
+                        <th>Fecha</th><th>Estado</th><th>Acción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${data.datos.map(filaReserva).join('')}
+                </tbody>
+            </table>`;
+    } catch {
+        cont.innerHTML = '<p class="cargando error">Error al cargar reservas.</p>';
+    }
+}
+
+function filaReserva(r) {
+    const fecha  = new Date(r.fecha_reserva).toLocaleDateString('es-PE');
+    const devBtn = r.estado === 'Activa'
+        ? `<button class="btn-sm" onclick="devolver(${r.id})">↩ Devolver</button>`
+        : '—';
+    return `<tr>
+        <td>${r.id}</td>
+        <td>${r.usuario}</td>
+        <td>${r.libro}</td>
+        <td>${fecha}</td>
+        <td><span class="badge ${r.estado === 'Activa' ? 'rojo' : 'verde'}">${r.estado}</span></td>
+        <td>${devBtn}</td>
+    </tr>`;
+}
+
+async function crearReserva() {
+    const usuario_id = document.getElementById('r-usuario-id').value;
+    const libro_id   = document.getElementById('r-libro-id').value;
+    if (!usuario_id || !libro_id) return toast('Completa ambos campos', false);
+
+    const res  = await fetch(`${API}/api/reservas`, {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body:    JSON.stringify({ usuario_id: +usuario_id, libro_id: +libro_id })
+    });
+    const data = await res.json();
+    toast(data.exito ? '⛓️ Reserva creada' : data.mensaje, data.exito);
+    if (data.exito) cargarReservas();
+}
+
+async function devolver(id) {
+    const res  = await fetch(`${API}/api/reservas/${id}/devolver`, { method: 'PUT' });
+    const data = await res.json();
+    toast(data.exito ? '📖 Libro devuelto' : data.mensaje, data.exito);
+    if (data.exito) { cargarReservas(); cargarLibros(); }
+}
+
+// =============================================
+//  LOGIN / REGISTRO
+// =============================================
+async function iniciarSesion() {
+    const email    = document.getElementById('l-email').value;
+    const password = document.getElementById('l-password').value;
+    const msg      = document.getElementById('login-msg');
+
+    const res  = await fetch(`${API}/api/usuarios/login`, {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body:    JSON.stringify({ email, password })
+    });
+    const data = await res.json();
+    msg.textContent = data.exito
+        ? `✅ Bienvenido, ${data.datos.nombre} (${data.datos.rol})`
+        : `❌ ${data.mensaje}`;
+    msg.className = data.exito ? 'msg ok' : 'msg error';
+}
+
+async function registrar() {
+    const body = {
+        nombre:   document.getElementById('reg-nombre').value,
+        apellido: document.getElementById('reg-apellido').value,
+        email:    document.getElementById('reg-email').value,
+        password: document.getElementById('reg-password').value,
+    };
+    const msg = document.getElementById('reg-msg');
+
+    const res  = await fetch(`${API}/api/usuarios/registro`, {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body:    JSON.stringify(body)
+    });
+    const data = await res.json();
+    msg.textContent = data.exito ? '✅ Cuenta creada exitosamente' : `❌ ${data.mensaje}`;
+    msg.className   = data.exito ? 'msg ok' : 'msg error';
+}
+
+// Cargar libros al inicio
+cargarLibros();
+</script>
+</body>
+</html>
